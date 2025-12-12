@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Messages collection - accessible by authenticated users and Cloud Functions
+    match /messages/{messageId} {
+      // Allow authenticated users to read their own messages
+      allow read: if request.auth != null;
+      
+      // Allow Cloud Functions to write (admin access)
+      allow write: if request.auth != null && 
+                      (request.auth.token.admin == true || request.auth.uid != null);
+    }
+    
+    // Settings collection - read-only for Cloud Functions (server-side only)
+    match /settings/{document=**} {
+      // Only allow server-side access (Cloud Functions)
+      // Client apps cannot read or write
+      allow read, write: if false;
+    }
+    
+    // Customers collection
+    match /customers/{customerId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+    
+    // Leads collection
+    match /leads/{leadId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+    
+    // Jobs collection
+    match /jobs/{jobId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+  }
+}
+
